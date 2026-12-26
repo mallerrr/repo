@@ -9,20 +9,15 @@ from pathlib import Path
 import os
 import shutil
 import subprocess
+import tempfile
+
+from variants import BUILDS, package_for_source
 
 
 BASE = os.environ.get("BASE_URL", "https://mallerrr.github.io/repo").rstrip("/") + "/"
 SITE = Path("_site")
 ICON = Path("CydiaIcon.png")
 LABEL = "mallerrr's Repo"
-
-# Three builds are marked iphoneos-arm. APT cannot tell them apart by CPU or path.
-BUILDS = {
-    "iphoneos-arm64": ("rootless", "Rootless", "iOS 15+ · arm64", "/var/jb/Applications"),
-    "rootful-arm64": ("rootful", "Rootful", "iOS 8+ · arm64", "/Applications"),
-    "iphoneos-arm": ("armv7", "32-bit rootful", "iOS 5–10 · armv7", "/Applications"),
-    "legacy-rootless-arm64": ("legacy-rootless", "Legacy rootless", "iOS 11–14 · arm64", "/var/Apps"),
-}
 
 
 def write_release(folder, title, architectures):
@@ -73,83 +68,65 @@ def build_source(folder, title, files):
     write_release(folder, title, " ".join(sorted(architectures)))
 
 
-def source_row(kind, files, versions):
-    path, title, devices, _ = BUILDS[kind]
-    source = escape(BASE + path + "/")
-    cydia = ""
-    if kind in ("iphoneos-arm", "rootful-arm64"):
-        cydia = f'<a href="cydia://url/https://cydia.saurik.com/api/share#?source={source}">Add to Cydia</a>'
-    downloads = []
-    for file in files:
-        version = escape(versions[file])
-        size = f"{file.stat().st_size / 1024:.0f} KiB"
-        label = f"Download {title} {version} ({size})"
-        downloads.append(
-            f'<a class="download" href="{source}debs/{escape(file.name)}" '
-            f'aria-label="{label}" title="{label}" download>'
+def package_row(build, files):
+    links = []
+    for package in files:
+        version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
+        size = f"{package.stat().st_size / 1024:.0f} KiB"
+        label = f"Download {build.name} {escape(version)} ({size})"
+        url = escape(f"{BASE}debs/{package.name}")
+        links.append(
+            f'<a class="download" href="{url}" aria-label="{label}" title="{label}" download>'
             f'<svg aria-hidden="true"><use xlink:href="#download"/></svg>'
-            f'{"v" + version if len(files) > 1 else ".deb"}</a>'
+            f'v{escape(version)} .deb</a>'
         )
     return f"""
-    <section id="{path}" aria-labelledby="{path}-title">
+    <section id="{build.path}" aria-labelledby="{build.path}-title">
+      <img src="CydiaIcon.png" width="46" height="46" alt="">
       <div class="info">
-        <h3 id="{path}-title">{title}</h3>
-        <span class="compatibility">{devices}</span>
-        <div class="address">
-          <span class="source">{source}</span>
-          <button hidden type="button" aria-label="Copy {title} source URL" title="Copy source URL">
-            <svg aria-hidden="true"><use xlink:href="#copy"/></svg>
-          </button>
-        </div>
+        <h3 id="{build.path}-title">{build.name}</h3>
+        <p>{build.description}</p>
       </div>
-      <div class="actions">
-        <a class="sileo" href="sileo://source/{source}">Add to Sileo</a>
-        {cydia}
-        {''.join(downloads)}
-      </div>
+      <div class="actions">{''.join(links)}</div>
     </section>"""
 
 
-def main():
-    if SITE.exists():
-        raise SystemExit("Build in a fresh directory without an existing _site folder.")
+def publish(staging):
     groups = {kind: [] for kind in BUILDS}
-    other = []
+    all_files = []
     for package in sorted(Path(".").glob("*.deb")):
         if package.is_symlink() or not package.is_file():
             raise ValueError(f"Expected a regular file: {package}")
-        kind = package.stem.rsplit("_", 1)[-1]
         if package.name.startswith("WorldOfGooMods_"):
+            kind = package.stem.rsplit("_", 1)[-1]
             if kind not in BUILDS:
                 raise ValueError(f"Unknown World of Goo Mods variant: {package}")
+            package = package_for_source(package, BUILDS[kind], BASE + ICON.name, staging)
             groups[kind].append(package)
-        else:
-            other.append(package)
+        all_files.append(package)
 
-    # Keep the main address usable by both 64-bit jailbreak types.
-    build_source(SITE, LABEL, groups["iphoneos-arm64"] + groups["rootful-arm64"] + other)
+    build_source(SITE, LABEL, all_files)
     folders = [SITE]
-    versions = {}
     rows = []
     paths = []
     for kind, files in groups.items():
-        if files:
-            path, title, _, layout = BUILDS[kind]
-            folder = SITE / path
-            build_source(folder, f"{LABEL} ({title})", files)
-            folders.append(folder)
-            for file in files:
-                versions[file] = subprocess.check_output(["dpkg-deb", "-f", file, "Version"], text=True).strip()
-            rows.append(source_row(kind, files, versions))
-            paths.append(f"<li>{title} · {layout}</li>")
-    # A shared version label only applies when every download is the same release.
-    releases = set(versions.values())
-    version = f"v{escape(releases.pop())}" if len(releases) == 1 else ""
+        if not files:
+            continue
+        build = BUILDS[kind]
+        folder = SITE / build.path
+        build_source(folder, f"{LABEL} ({build.title})", files)
+        folders.append(folder)
+        rows.append(package_row(build, files))
+        paths.append(f"<li>{build.title} · {build.layout}</li>")
+
     page = Path("page.html").read_text().replace("<!-- builds -->", "".join(rows))
-    page = page.replace("<!-- version -->", version).replace("<!-- paths -->", "".join(paths))
+    page = page.replace("<!-- paths -->", "".join(paths)).replace("{{source}}", escape(BASE))
     for folder in folders:
         (folder / "index.html").write_text(page)
 
 
 if __name__ == "__main__":
-    main()
+    if SITE.exists():
+        raise SystemExit("Build in a fresh directory without an existing _site folder.")
+    with tempfile.TemporaryDirectory() as staging:
+        publish(Path(staging))

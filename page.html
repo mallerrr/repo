@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Install World of Goo Mods for iOS from mallerrr’s Sileo and Cydia repository.">
   <title>World of Goo Mods · mallerrr’s Repo</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath d='M4 8l8-4 8 4v9l-8 4-8-4zm0 0 8 4 8-4m-8 4v9M8 6l8 4' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="CydiaIcon.png">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,.08) }
     body {
@@ -31,22 +31,18 @@
     nav a { font-size: 14px; font-weight: 500; color: #444 }
     nav a:hover, summary:hover { text-decoration: underline }
     nav a svg { width: 16px; margin: -2px 0 0 3px }
-    .hero { padding: 48px 0 50px }
-    .hero img {
-      width: 84px; height: 84px; margin-right: 24px;
-      border-radius: 22%; -webkit-filter: grayscale(1); filter: grayscale(1)
-    }
-    h1 { display: inline; font-size: 42px; letter-spacing: -.045em }
-    .version { display: inline-block; vertical-align: middle; margin: -12px 0 0 12px; padding: 3px 8px; font-size: 13px; font-weight: 500; color: #444; background: #f3f3f3; border-radius: 6px }
-    .version:empty { display: none }
-    .hero p { color: #606060; margin-top: 5px; font-size: 17px }
-    .heading { padding-bottom: 16px; border-bottom: 1px solid #cbcbcb }
+    .hero { padding: 48px 0; justify-content: space-between }
+    .identity { display: flex; align-items: center; min-width: 0 }
+    img { flex: none; border-radius: 22%; margin-right: 16px }
+    .hero img { width: 76px; height: 76px; margin-right: 22px }
+    h1 { font-size: 36px; letter-spacing: -.04em }
+    .heading { padding-bottom: 15px; border-bottom: 1px solid #cbcbcb }
     h2 { font-size: 21px }
-    .heading p, .compatibility, .address { font-size: 14px; color: #606060 }
-    section { border-bottom: 1px solid #e3e3e3; padding: 22px 0 }
-    .info { min-width: 0 }
-    h3 { display: inline; font-size: 18px }
-    .compatibility { display: inline-block; margin-left: 10px }
+    .heading p, .info p, .address { font-size: 14px; color: #606060 }
+    section { border-bottom: 1px solid #e3e3e3; padding: 24px 0 }
+    .info { min-width: 0; flex: 1 }
+    h3 { font-size: 17px; letter-spacing: -.015em }
+    .info p { margin-top: 5px }
     .address { margin: 3px 0 -5px }
     .source { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; word-wrap: break-word }
     .address button { flex: none; padding: 0; margin-left: 2px; border: 0; background: transparent; border-radius: 6px; width: 34px; height: 34px }
@@ -70,37 +66,36 @@
     footer > p { font-size: 13px; margin-top: 22px; max-width: 76ch }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0) }
     @media (max-width: 800px) {
-      main { max-width: 610px; padding: 0 22px 30px }
+      main { max-width: 620px; padding: 0 22px 30px }
       nav { height: 60px }
-      .hero { padding: 32px 0 }
-      .hero img { width: 64px; height: 64px; margin-right: 16px }
-      h1 { font-size: 30px }
-      .version { margin: -6px 0 0 6px; font-size: 12px }
-      .hero p { font-size: 15px }
-      .heading, section { display: block }
-      .heading { padding-bottom: 12px }
+      .hero { display: block; padding: 32px 0 38px }
+      .hero img { width: 62px; height: 62px; margin-right: 16px }
+      h1 { font-size: 29px }
+      .heading { display: block; padding-bottom: 12px }
       .heading p { margin-top: 6px }
-      .actions { margin: 14px -4px -4px; max-width: none; justify-content: flex-start }
-      .actions a { min-height: 44px; flex: 1; padding: 0 8px }
-      .actions .download { flex: none; padding: 0 10px }
-      .address button { width: 40px; height: 40px; margin: -3px 0 -3px auto }
+      .hero .actions { margin: 16px -4px -4px; max-width: none }
+      .hero .actions a { flex: 1; min-height: 44px; padding: 0 8px }
+      .address button { width: 40px; height: 40px; margin: -3px 0 }
       .address { font-size: 13px }
     }
-    @media (max-width: 520px) {
+    @media (max-width: 540px) {
       main { padding: 0 16px 24px }
-      .hero { align-items: flex-start }
-      .hero img { width: 56px; height: 56px; margin: 3px 14px 0 0 }
+      .hero img { width: 54px; height: 54px; margin-right: 12px }
       h1 { font-size: 25px }
-      .version { display: block; width: fit-content; background: transparent; margin: 3px 0 0; padding: 0; color: #606060; font-size: 14px }
-      .hero p { font-size: 14px }
-      .compatibility { font-size: 13px; margin-left: 6px }
+      .identity > div { flex: 1; min-width: 0 }
+      .address { margin-top: 0 }
+      .address button { margin-left: auto }
+      section { display: block; position: relative; padding: 21px 0 21px 54px }
+      section img { position: absolute; top: 22px; left: 0; width: 42px; height: 42px }
+      section .actions { margin: 9px -4px -4px; max-width: none; justify-content: flex-start }
+      .actions .download { min-height: 40px; padding: 0 12px }
+      h3 { font-size: 16px; line-height: 1.35 }
     }
     @media (max-width: 360px) {
       .hero img { width: 44px; height: 44px; margin-right: 10px }
       h1 { font-size: 22px }
-      .actions a { padding: 0 5px; font-size: 13px }
-      .actions .download { padding: 0 7px }
-      .compatibility { display: block; margin: 4px 0 0 }
+      .address { font-size: 12px }
+      .address button { width: 32px }
     }
   </style>
 </head>
@@ -121,24 +116,35 @@
       <a href="https://github.com/mallerrr/repo">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
     </nav>
     <header class="hero">
-      <img src="CydiaIcon.png" width="84" height="84" alt="">
-      <div>
-        <h1>World of Goo Mods</h1>
-        <span class="version"><!-- version --></span>
-        <p>Manage World of Goo add-ins on iOS.</p>
+      <div class="identity">
+        <img src="CydiaIcon.png" width="76" height="76" alt="">
+        <div>
+          <h1>World of Goo Mods</h1>
+          <div class="address">
+            <span class="source">{{source}}</span>
+            <button hidden type="button" aria-label="Copy source URL" title="Copy source URL">
+              <svg aria-hidden="true"><use xlink:href="#copy"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="sileo" href="sileo://source/{{source}}">Add to Sileo</a>
+        <a href="cydia://url/https://cydia.saurik.com/api/share#?source={{source}}">Add to Cydia</a>
       </div>
     </header>
     <div class="heading">
-      <h2>Sources</h2>
-      <p>Choose one source for your device and jailbreak.</p>
+      <h2>World of Goo</h2>
+      <p>Install only the build that matches your device and jailbreak.</p>
     </div>
     <!-- builds -->
     <span class="visually-hidden" id="status" role="status"></span>
     <footer>
       <details>
         <summary>Installation help</summary>
-        <p>If the app doesn’t open, copy the URL for your build and paste it into Sources in Sileo or Cydia. Add only one source, then search for World of Goo Mods.</p>
-        <p>Use Legacy rootless only for rootlessJB with the /var/Apps layout. The 32-bit build requires armv7 support.</p>
+        <p>If the app doesn’t open, copy the URL above and paste it into Sources in Sileo or Cydia. Refresh the source and open World of Goo. Your package manager may hide incompatible builds.</p>
+        <p>All four builds install the same app. If you already have a different build installed, back up your add-ins before switching.</p>
+        <p>Use Legacy Rootless only for rootlessJB with the /var/Apps layout. The 32-bit build requires armv7 support.</p>
         <ul><!-- paths --></ul>
       </details>
       <p>This independent iOS adaptation is based on GooTool by David C. A. Croft. Each download includes its license. The game is sold separately.</p>

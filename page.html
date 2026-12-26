@@ -16,7 +16,8 @@
       -webkit-text-size-adjust: 100%;
     }
     ::selection { color: #fff; background: #333 }
-    main { max-width: 1000px; padding: 0 40px 36px; margin: auto }
+    main { display: block; max-width: 1000px; padding: 0 40px 36px; margin: auto }
+    [hidden] { display: none }
     h1, h2, h3, p { margin: 0 }
     h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.025em }
     a, button { color: inherit; font: inherit; cursor: pointer }
@@ -24,23 +25,29 @@
     :focus-visible { outline: 2px solid #333; outline-offset: 3px }
     svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
     .symbols { width: 0; height: 0; position: absolute }
-    nav, .hero, .heading, section, .address, .actions, .actions a { display: flex; align-items: center }
-    nav, .heading, section { justify-content: space-between }
+    /* Keep links tappable in older iOS browsers without flexbox. */
+    nav a { float: right }
+    .actions a { display: inline-block; line-height: 40px }
+    nav, .hero, .heading, section, .identity, .address, .actions, .actions a {
+      display: -webkit-flex; display: flex;
+      -webkit-align-items: center; align-items: center;
+    }
+    nav, .hero, .heading, section { -webkit-justify-content: space-between; justify-content: space-between }
     nav { height: 72px; border-bottom: 1px solid #e6e6e6; font-weight: 600; letter-spacing: -.02em }
     nav span svg { width: 24px; height: 24px; margin: -3px 8px 0 0 }
     nav a { font-size: 14px; font-weight: 500; color: #444 }
     nav a:hover, summary:hover { text-decoration: underline }
     nav a svg { width: 16px; margin: -2px 0 0 3px }
-    .hero { padding: 48px 0; justify-content: space-between }
-    .identity { display: flex; align-items: center; min-width: 0 }
-    img { flex: none; border-radius: 22%; margin-right: 16px }
+    .hero { padding: 48px 0 }
+    .identity { min-width: 0 }
+    img { -webkit-flex: none; flex: none; border-radius: 22%; margin-right: 16px }
     .hero img { width: 76px; height: 76px; margin-right: 22px }
     h1 { font-size: 36px; letter-spacing: -.04em }
     .heading { padding-bottom: 15px; border-bottom: 1px solid #cbcbcb }
     h2 { font-size: 21px }
     .heading p, .info p, .address { font-size: 14px; color: #606060 }
     section { border-bottom: 1px solid #e3e3e3; padding: 24px 0 }
-    .info { min-width: 0; flex: 1 }
+    .info { min-width: 0; -webkit-flex: 1; flex: 1 }
     h3 { font-size: 17px; letter-spacing: -.015em }
     .info p { margin-top: 5px }
     .address { margin: 3px 0 -5px }
@@ -48,21 +55,22 @@
     .address button { flex: none; padding: 0; margin-left: 2px; border: 0; background: transparent; border-radius: 6px; width: 34px; height: 34px }
     .address svg { width: 16px; height: 16px; margin-top: -2px }
     .address button:hover { color: #111; background: #f1f1f1 }
-    .actions { flex-wrap: wrap; justify-content: flex-end; margin: -4px -4px -4px 8px; max-width: 49% }
+    .actions { -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-justify-content: flex-end; justify-content: flex-end; margin: -4px -4px -4px 8px; max-width: 49% }
     .actions a {
-      justify-content: center; margin: 4px; min-height: 42px; padding: 0 16px;
+      -webkit-justify-content: center; justify-content: center; margin: 4px; min-height: 42px; padding: 0 16px;
       border-radius: 9px; border: 1px solid #d6d6d6;
       font-size: 14px; font-weight: 500; white-space: nowrap; text-align: center;
     }
-    .actions .sileo { background: #191919; border-color: #191919; color: #fff }
+    .hero .actions a:first-child { background: #191919; border-color: #191919; color: #fff }
     .actions .download { color: #404040; padding: 0 12px }
     .download svg { width: 16px; margin-right: 6px }
     .actions a:hover { background: #f4f4f4; border-color: #aaa }
-    .actions .sileo:hover { background: #353535; border-color: #353535 }
+    .hero .actions a:first-child:hover { background: #353535; border-color: #353535 }
     footer { font-size: 14px; color: #606060; padding-top: 22px }
     summary { color: #333; font-weight: 500; cursor: pointer }
     details p, details ul { margin: 8px 0 }
     details ul { padding-left: 20px }
+    details .source { color: #222; text-decoration: underline }
     footer > p { font-size: 13px; margin-top: 22px; max-width: 76ch }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0) }
     @media (max-width: 800px) {
@@ -74,7 +82,7 @@
       .heading { display: block; padding-bottom: 12px }
       .heading p { margin-top: 6px }
       .hero .actions { margin: 16px -4px -4px; max-width: none }
-      .hero .actions a { flex: 1; min-height: 44px; padding: 0 8px }
+      .hero .actions a { -webkit-flex: 1; flex: 1; min-height: 44px; padding: 0 8px }
       .address button { width: 40px; height: 40px; margin: -3px 0 }
       .address { font-size: 13px }
     }
@@ -82,12 +90,12 @@
       main { padding: 0 16px 24px }
       .hero img { width: 54px; height: 54px; margin-right: 12px }
       h1 { font-size: 25px }
-      .identity > div { flex: 1; min-width: 0 }
+      .identity > div { -webkit-flex: 1; flex: 1; min-width: 0 }
       .address { margin-top: 0 }
       .address button { margin-left: auto }
       section { display: block; position: relative; padding: 21px 0 21px 54px }
       section img { position: absolute; top: 22px; left: 0; width: 42px; height: 42px }
-      section .actions { margin: 9px -4px -4px; max-width: none; justify-content: flex-start }
+      section .actions { margin: 9px -4px -4px; max-width: none; -webkit-justify-content: flex-start; justify-content: flex-start }
       .actions .download { min-height: 40px; padding: 0 12px }
       h3 { font-size: 16px; line-height: 1.35 }
     }
@@ -128,51 +136,48 @@
           </div>
         </div>
       </div>
-      <div class="actions">
-        <a class="sileo" href="sileo://source/{{source}}">Add to Sileo</a>
-        <a href="cydia://url/https://cydia.saurik.com/api/share#?source={{source}}">Add to Cydia</a>
-      </div>
+      <div class="actions"><!-- managers --></div>
     </header>
     <div class="heading">
-      <h2>World of Goo</h2>
-      <p>Install only the build that matches your device and jailbreak.</p>
+      <h2>{{category}}</h2>
+      <p>{{guidance}}</p>
     </div>
     <!-- builds -->
     <span class="visually-hidden" id="status" role="status"></span>
     <footer>
       <details>
         <summary>Installation help</summary>
-        <p>If the app doesn’t open, copy the URL above and paste it into Sources in Sileo or Cydia. Refresh the source and open World of Goo. Your package manager may hide incompatible builds.</p>
-        <p>All four builds install the same app. If you already have a different build installed, back up your add-ins before switching.</p>
-        <p>Use Legacy Rootless only for rootlessJB with the /var/Apps layout. The 32-bit build requires armv7 support.</p>
+        <p><strong>Cydia</strong> · Open Sources → Edit → Add and paste <a class="source" href="{{cydia}}">{{cydia}}</a>. This source lists the two rootful builds. On older versions of Cydia, look under Manage → Sources.</p>
+        <p><strong>Sileo</strong> · Open Sources → + and paste <a class="source" href="{{sileo}}">{{sileo}}</a>. This source includes all four builds. Sileo may hide incompatible packages.</p>
+        <p>Refresh the source and open World of Goo. Install just one build. Back up your add-ins before switching builds.</p>
+        <p>Legacy Rootful requires armv7 support and iOS 5–10. Rootful requires arm64 and iOS 8 or later. Use Legacy Rootless only for rootlessJB with the /var/Apps layout.</p>
         <ul><!-- paths --></ul>
       </details>
       <p>This independent iOS adaptation is based on GooTool by David C. A. Croft. Each download includes its license. The game is sold separately.</p>
     </footer>
   </main>
   <script>
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      const status = document.getElementById('status');
-      document.querySelectorAll('.address button').forEach(button => {
-        const source = button.previousElementSibling;
-        const icon = button.querySelector('use');
-        button.hidden = false;
-        button.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(source.textContent);
-            icon.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#check');
-            status.textContent = 'Copied ' + source.textContent;
-          } catch {
-            window.getSelection().selectAllChildren(source);
-            status.textContent = 'URL selected. Use Copy to copy it manually.';
-          }
-        };
-        button.onblur = () => {
-          icon.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#copy');
-          status.textContent = '';
-        };
-      });
-    }
+    (function () {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+      var button = document.querySelector('.address button');
+      var source = document.querySelector('.address .source');
+      var icon = button.querySelector('use');
+      var status = document.getElementById('status');
+      button.hidden = false;
+      button.onclick = function () {
+        navigator.clipboard.writeText(source.textContent).then(function () {
+          icon.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#check');
+          status.textContent = 'Copied ' + source.textContent;
+        }, function () {
+          window.getSelection().selectAllChildren(source);
+          status.textContent = 'URL selected. Use Copy to copy it manually.';
+        });
+      };
+      button.onblur = function () {
+        icon.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#copy');
+        status.textContent = '';
+      };
+    }());
   </script>
 </body>
 </html>

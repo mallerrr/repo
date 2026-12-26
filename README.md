@@ -1,8 +1,9 @@
 # World of Goo Mods for iOS
 
-[Add this source in Sileo or Cydia](https://mallerrr.github.io/repo/), refresh it and open **World of Goo**.
+Choose one source, refresh it, then open **World of Goo**.
 
-**Source URL** — `https://mallerrr.github.io/repo/`
+- **Cydia** · Open **Sources → Edit → Add** and enter [https://mallerrr.github.io/repo/cydia/](https://mallerrr.github.io/repo/cydia/). Older versions have Sources under Manage. Choose Rootful for arm64 or Legacy Rootful for armv7.
+- **Sileo** · Open **Sources → +** and enter [https://mallerrr.github.io/repo/](https://mallerrr.github.io/repo/). The main source contains all four builds.
 
 | Package | iOS | Device and jailbreak |
 | --- | --- | --- |

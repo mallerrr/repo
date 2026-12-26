@@ -5,58 +5,168 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Install World of Goo Mods for iOS from mallerrr’s Sileo and Cydia repository.">
   <title>World of Goo Mods · mallerrr’s Repo</title>
-  <link rel="icon" href="CydiaIcon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath d='M4 8l8-4 8 4v9l-8 4-8-4zm0 0 8 4 8-4m-8 4v9M8 6l8 4' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
   <style>
-    * { box-sizing: border-box }
-    body { margin: 0; color: #222119; background: #fbf7ec; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif }
-    main { max-width: 900px; margin: auto; padding: 3rem 5% 2rem }
-    header { border-bottom: 2px solid; padding-bottom: 1.6rem }
-    img { float: right; width: 80px; height: 80px; border-radius: 22%; margin-left: 8px }
-    small { text-transform: uppercase; font-weight: bold; letter-spacing: .12em; color: #824307 }
-    h1, h2 { line-height: 1.1; letter-spacing: -.04em; margin: .4rem 0 }
-    h1 { font-size: 2.8rem }
-    h2 { font-size: 1.5rem }
-    p { margin: .4rem 0 }
-    .intro { margin: 1.5rem 0 1.1rem }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem }
-    section { min-width: 0; background: #fffef9; border: 1px solid #dedace; border-radius: 18px; padding: 1.3rem; margin-bottom: 1rem }
-    section:target { border-color: #944600 }
-    code, .source { font-size: .87rem; color: #58574d; overflow-wrap: anywhere; word-wrap: break-word }
-    .source { -webkit-user-select: all; user-select: all }
-    a { color: #664109 }
-    .actions { display: flex; margin: 1.25rem 0 .65rem }
-    .actions a { flex: 1; display: block; text-align: center; background: #ffb544; color: #221d0a; padding: .8rem 0; border-radius: 10px; font-size: .94rem; font-weight: 700; text-decoration: none }
-    .actions .cydia { color: white; background: #222119; margin-left: .5rem }
-    .actions a:hover { text-decoration: underline }
-    details { margin-top: .9rem; font-size: .9rem }
-    details a { display: block; padding: .5rem 0 }
-    summary { cursor: pointer; font-weight: 600 }
-    footer { margin-top: 1rem; color: #555449; font-size: .86rem }
-    @media (max-width: 720px) {
-      main { padding: 2rem 1rem }
-      .grid { display: block }
-      h1 { font-size: 2.1rem }
-      img { width: 60px; height: 60px }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,.08) }
+    body {
+      margin: 0;
+      background: #fff;
+      color: #171717;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    ::selection { color: #fff; background: #333 }
+    main { max-width: 1000px; padding: 0 40px 36px; margin: auto }
+    h1, h2, h3, p { margin: 0 }
+    h1, h2, h3 { line-height: 1.2; font-weight: 600; letter-spacing: -.025em }
+    a, button { color: inherit; font: inherit; cursor: pointer }
+    a { text-decoration: none }
+    :focus-visible { outline: 2px solid #333; outline-offset: 3px }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+    .symbols { width: 0; height: 0; position: absolute }
+    nav, .hero, .heading, section, .address, .actions, .actions a { display: flex; align-items: center }
+    nav, .heading, section { justify-content: space-between }
+    nav { height: 72px; border-bottom: 1px solid #e6e6e6; font-weight: 600; letter-spacing: -.02em }
+    nav span svg { width: 24px; height: 24px; margin: -3px 8px 0 0 }
+    nav a { font-size: 14px; font-weight: 500; color: #444 }
+    nav a:hover, summary:hover { text-decoration: underline }
+    nav a svg { width: 16px; margin: -2px 0 0 3px }
+    .hero { padding: 48px 0 50px }
+    .hero img {
+      width: 84px; height: 84px; margin-right: 24px;
+      border-radius: 22%; -webkit-filter: grayscale(1); filter: grayscale(1)
+    }
+    h1 { display: inline; font-size: 42px; letter-spacing: -.045em }
+    .version { display: inline-block; vertical-align: middle; margin: -12px 0 0 12px; padding: 3px 8px; font-size: 13px; font-weight: 500; color: #444; background: #f3f3f3; border-radius: 6px }
+    .version:empty { display: none }
+    .hero p { color: #606060; margin-top: 5px; font-size: 17px }
+    .heading { padding-bottom: 16px; border-bottom: 1px solid #cbcbcb }
+    h2 { font-size: 21px }
+    .heading p, .compatibility, .address { font-size: 14px; color: #606060 }
+    section { border-bottom: 1px solid #e3e3e3; padding: 22px 0 }
+    .info { min-width: 0 }
+    h3 { display: inline; font-size: 18px }
+    .compatibility { display: inline-block; margin-left: 10px }
+    .address { margin: 3px 0 -5px }
+    .source { -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; word-wrap: break-word }
+    .address button { flex: none; padding: 0; margin-left: 2px; border: 0; background: transparent; border-radius: 6px; width: 34px; height: 34px }
+    .address svg { width: 16px; height: 16px; margin-top: -2px }
+    .address button:hover { color: #111; background: #f1f1f1 }
+    .actions { flex-wrap: wrap; justify-content: flex-end; margin: -4px -4px -4px 8px; max-width: 49% }
+    .actions a {
+      justify-content: center; margin: 4px; min-height: 42px; padding: 0 16px;
+      border-radius: 9px; border: 1px solid #d6d6d6;
+      font-size: 14px; font-weight: 500; white-space: nowrap; text-align: center;
+    }
+    .actions .sileo { background: #191919; border-color: #191919; color: #fff }
+    .actions .download { color: #404040; padding: 0 12px }
+    .download svg { width: 16px; margin-right: 6px }
+    .actions a:hover { background: #f4f4f4; border-color: #aaa }
+    .actions .sileo:hover { background: #353535; border-color: #353535 }
+    footer { font-size: 14px; color: #606060; padding-top: 22px }
+    summary { color: #333; font-weight: 500; cursor: pointer }
+    details p, details ul { margin: 8px 0 }
+    details ul { padding-left: 20px }
+    footer > p { font-size: 13px; margin-top: 22px; max-width: 76ch }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0) }
+    @media (max-width: 800px) {
+      main { max-width: 610px; padding: 0 22px 30px }
+      nav { height: 60px }
+      .hero { padding: 32px 0 }
+      .hero img { width: 64px; height: 64px; margin-right: 16px }
+      h1 { font-size: 30px }
+      .version { margin: -6px 0 0 6px; font-size: 12px }
+      .hero p { font-size: 15px }
+      .heading, section { display: block }
+      .heading { padding-bottom: 12px }
+      .heading p { margin-top: 6px }
+      .actions { margin: 14px -4px -4px; max-width: none; justify-content: flex-start }
+      .actions a { min-height: 44px; flex: 1; padding: 0 8px }
+      .actions .download { flex: none; padding: 0 10px }
+      .address button { width: 40px; height: 40px; margin: -3px 0 -3px auto }
+      .address { font-size: 13px }
+    }
+    @media (max-width: 520px) {
+      main { padding: 0 16px 24px }
+      .hero { align-items: flex-start }
+      .hero img { width: 56px; height: 56px; margin: 3px 14px 0 0 }
+      h1 { font-size: 25px }
+      .version { display: block; width: fit-content; background: transparent; margin: 3px 0 0; padding: 0; color: #606060; font-size: 14px }
+      .hero p { font-size: 14px }
+      .compatibility { font-size: 13px; margin-left: 6px }
+    }
+    @media (max-width: 360px) {
+      .hero img { width: 44px; height: 44px; margin-right: 10px }
+      h1 { font-size: 22px }
+      .actions a { padding: 0 5px; font-size: 13px }
+      .actions .download { padding: 0 7px }
+      .compatibility { display: block; margin: 4px 0 0 }
     }
   </style>
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <symbol id="copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="13" height="13" rx="2"/>
+      <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  </svg>
   <main>
-    <header>
-      <img src="CydiaIcon.png" alt="">
-      <small>mallerrr’s Repo</small>
-      <h1>World of Goo Mods</h1>
-      <p>Manage add-ins for World of Goo on iOS.</p>
+    <nav aria-label="Repository">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 7 9.5-5 9.5 5v10L12 22l-9.5-5zm0 0 9.5 5 9.5-5M12 12v10M7.25 4.5l9.5 5"/></svg>mallerrr’s Repo</span>
+      <a href="https://github.com/mallerrr/repo">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </nav>
+    <header class="hero">
+      <img src="CydiaIcon.png" width="84" height="84" alt="">
+      <div>
+        <h1>World of Goo Mods</h1>
+        <span class="version"><!-- version --></span>
+        <p>Manage World of Goo add-ins on iOS.</p>
+      </div>
     </header>
-    <p class="intro"><strong>Choose one source.</strong> Match your jailbreak and device below. If the button doesn’t open your package manager, copy the URL into Sources.</p>
-    <div class="grid">
-      <!-- builds -->
+    <div class="heading">
+      <h2>Sources</h2>
+      <p>Choose one source for your device and jailbreak.</p>
     </div>
+    <!-- builds -->
+    <span class="visually-hidden" id="status" role="status"></span>
     <footer>
-      <p>Use Legacy rootless only for rootlessJB with the /var/Apps layout. The 32-bit build requires armv7 support.</p>
+      <details>
+        <summary>Installation help</summary>
+        <p>If the app doesn’t open, copy the URL for your build and paste it into Sources in Sileo or Cydia. Add only one source, then search for World of Goo Mods.</p>
+        <p>Use Legacy rootless only for rootlessJB with the /var/Apps layout. The 32-bit build requires armv7 support.</p>
+        <ul><!-- paths --></ul>
+      </details>
       <p>This independent iOS adaptation is based on GooTool by David C. A. Croft. Each download includes its license. The game is sold separately.</p>
-      <a href="https://github.com/mallerrr/repo">View on GitHub</a>
     </footer>
   </main>
+  <script>
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      const status = document.getElementById('status');
+      document.querySelectorAll('.address button').forEach(button => {
+        const source = button.previousElementSibling;
+        const icon = button.querySelector('use');
+        button.hidden = false;
+        button.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(source.textContent);
+            icon.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#check');
+            status.textContent = 'Copied ' + source.textContent;
+          } catch {
+            window.getSelection().selectAllChildren(source);
+            status.textContent = 'URL selected. Use Copy to copy it manually.';
+          }
+        };
+        button.onblur = () => {
+          icon.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#copy');
+          status.textContent = '';
+        };
+      });
+    }
+  </script>
 </body>
 </html>

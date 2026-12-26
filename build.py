@@ -73,24 +73,40 @@ def build_source(folder, title, files):
     write_release(folder, title, " ".join(sorted(architectures)))
 
 
-def build_card(kind, files):
-    path, title, devices, layout = BUILDS[kind]
+def source_row(kind, files, versions):
+    path, title, devices, _ = BUILDS[kind]
     source = escape(BASE + path + "/")
     cydia = ""
     if kind in ("iphoneos-arm", "rootful-arm64"):
-        cydia = f'<a class="cydia" href="cydia://url/https://cydia.saurik.com/api/share#?source={source}">Add to Cydia</a>'
+        cydia = f'<a href="cydia://url/https://cydia.saurik.com/api/share#?source={source}">Add to Cydia</a>'
     downloads = []
     for file in files:
-        version = escape(subprocess.check_output(["dpkg-deb", "-f", file, "Version"], text=True).strip())
-        downloads.append(f'<a href="{source}debs/{escape(file.name)}">Download {version} · {file.stat().st_size / 1024:.0f} KiB</a>')
+        version = escape(versions[file])
+        size = f"{file.stat().st_size / 1024:.0f} KiB"
+        label = f"Download {title} {version} ({size})"
+        downloads.append(
+            f'<a class="download" href="{source}debs/{escape(file.name)}" '
+            f'aria-label="{label}" title="{label}" download>'
+            f'<svg aria-hidden="true"><use xlink:href="#download"/></svg>'
+            f'{"v" + version if len(files) > 1 else ".deb"}</a>'
+        )
     return f"""
-    <section id="{path}">
-      <h2>{title}</h2>
-      <p>{devices}</p>
-      <code>{layout}</code>
-      <div class="actions"><a href="sileo://source/{source}">Add to Sileo</a>{cydia}</div>
-      <div class="source">{source}</div>
-      <details><summary>Package files</summary>{''.join(downloads)}</details>
+    <section id="{path}" aria-labelledby="{path}-title">
+      <div class="info">
+        <h3 id="{path}-title">{title}</h3>
+        <span class="compatibility">{devices}</span>
+        <div class="address">
+          <span class="source">{source}</span>
+          <button hidden type="button" aria-label="Copy {title} source URL" title="Copy source URL">
+            <svg aria-hidden="true"><use xlink:href="#copy"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="sileo" href="sileo://source/{source}">Add to Sileo</a>
+        {cydia}
+        {''.join(downloads)}
+      </div>
     </section>"""
 
 
@@ -113,15 +129,24 @@ def main():
     # Keep the main address usable by both 64-bit jailbreak types.
     build_source(SITE, LABEL, groups["iphoneos-arm64"] + groups["rootful-arm64"] + other)
     folders = [SITE]
-    cards = []
+    versions = {}
+    rows = []
+    paths = []
     for kind, files in groups.items():
         if files:
-            path, title, _, _ = BUILDS[kind]
+            path, title, _, layout = BUILDS[kind]
             folder = SITE / path
             build_source(folder, f"{LABEL} ({title})", files)
             folders.append(folder)
-            cards.append(build_card(kind, files))
-    page = Path("page.html").read_text().replace("<!-- builds -->", "".join(cards))
+            for file in files:
+                versions[file] = subprocess.check_output(["dpkg-deb", "-f", file, "Version"], text=True).strip()
+            rows.append(source_row(kind, files, versions))
+            paths.append(f"<li>{title} · {layout}</li>")
+    # A shared version label only applies when every download is the same release.
+    releases = set(versions.values())
+    version = f"v{escape(releases.pop())}" if len(releases) == 1 else ""
+    page = Path("page.html").read_text().replace("<!-- builds -->", "".join(rows))
+    page = page.replace("<!-- version -->", version).replace("<!-- paths -->", "".join(paths))
     for folder in folders:
         (folder / "index.html").write_text(page)
 

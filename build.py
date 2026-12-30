@@ -16,7 +16,8 @@ from variants import BUILDS, package_for_source
 
 BASE = os.environ.get("BASE_URL", "https://mallerrr.github.io/repo").rstrip("/") + "/"
 SITE = Path("_site")
-ICON = Path("CydiaIcon.png")
+REPO_ICON = Path("CydiaIcon.png")
+PACKAGE_ICON = Path("iOStool.png")
 LABEL = "mallerrr's Repo"
 CYDIA_URL = BASE + "cydia/"
 
@@ -42,7 +43,8 @@ def build_source(folder, title, files):
     debs.mkdir(parents=True)
     for package in files:
         shutil.copyfile(package, debs / package.name)
-    shutil.copyfile(ICON, folder / ICON)
+    for icon in (REPO_ICON, PACKAGE_ICON):
+        shutil.copyfile(icon, folder / icon)
 
     packages = subprocess.check_output(
         ["dpkg-scanpackages", "--multiversion", "debs"], cwd=folder, text=True
@@ -59,7 +61,7 @@ def build_source(folder, title, files):
         seen.add(key)
         architectures.add(fields["Architecture"])
         if "Icon" not in fields:
-            record += f"\nIcon: {BASE}{ICON}"
+            record += f"\nIcon: {BASE}{PACKAGE_ICON}"
         records.append(record)
 
     data = ("\n\n".join(records) + "\n\n").encode()
@@ -83,7 +85,7 @@ def package_row(build, files, source):
         )
     return f"""
     <section id="{build.path}" aria-labelledby="{build.path}-title">
-      <img src="CydiaIcon.png" width="46" height="46" alt="">
+      <img src="{PACKAGE_ICON}" width="46" height="46" alt="">
       <div class="info">
         <h3 id="{build.path}-title">{build.name}</h3>
         <p>{build.description}</p>
@@ -131,7 +133,7 @@ def publish(staging):
             kind = package.stem.rsplit("_", 1)[-1]
             if kind not in BUILDS:
                 raise ValueError(f"Unknown iOStool variant: {package}")
-            package = package_for_source(package, BUILDS[kind], BASE + ICON.name, staging)
+            package = package_for_source(package, BUILDS[kind], BASE + PACKAGE_ICON.name, staging)
             groups[kind].append(package)
         all_files.append(package)
 

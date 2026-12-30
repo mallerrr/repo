@@ -4,7 +4,6 @@ import bz2
 import gzip
 import hashlib
 from email.utils import formatdate
-from html import escape
 from pathlib import Path
 import os
 import shutil
@@ -19,7 +18,6 @@ SITE = Path("_site")
 REPO_ICON = Path("CydiaIcon.png")
 PACKAGE_ICON = Path("iOStool.png")
 LABEL = "mallerrr's Repo"
-CYDIA_URL = BASE + "cydia/"
 
 
 def write_release(folder, title, architectures):
@@ -27,7 +25,7 @@ def write_release(folder, title, architectures):
     lines = [
         f"Origin: {LABEL}", f"Label: {title}", "Suite: stable", "Codename: ios",
         "Version: 1.0", f"Architectures: {architectures}", "Components: main",
-        "Description: iOStool for iOS", f"Date: {formatdate(usegmt=True)}",
+        "Description: iOStool Beta for iOS", f"Date: {formatdate(usegmt=True)}",
     ]
     for field, algorithm in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256"), ("SHA512", "sha512")):
         lines.append(field + ":")
@@ -71,65 +69,6 @@ def build_source(folder, title, files):
     write_release(folder, title, " ".join(sorted(architectures)))
 
 
-def repository_pages(source, groups):
-    """Render the same paragraphs as unstyled HTML and as a plain text file."""
-    paragraphs = []
-    text = []
-
-    def paragraph(lines, links=(), anchor=None):
-        tag = f'<p id="{escape(anchor)}">' if anchor else "<p>"
-        body = []
-        for line in lines:
-            value = escape(line)
-            body.append(f'<a href="{value}">{value}</a>' if line in (BASE, CYDIA_URL) else value)
-        plain = list(lines)
-        if links:
-            body.append(" | ".join(f'<a href="{escape(url)}">{escape(label)}</a>' for label, url in links))
-            plain.extend(f"{label}  {url}" for label, url in links)
-        paragraphs.append("  " + tag + "<br>\n    ".join(body) + "</p>")
-        text.append("\n".join(plain))
-
-    managers = [
-        ("Add to Sileo", f"sileo://source/{BASE}"),
-        ("Add to Cydia", f"cydia://url/https://cydia.saurik.com/api/share#?source={CYDIA_URL}"),
-    ]
-    if source == CYDIA_URL:
-        managers.reverse()
-    paragraph(["mallerrr’s Repository", "iOStool for World of Goo on iOS", source], managers)
-
-    paragraph(["Choose one build for your corresponding device version. Back up your add-ins!!!!!!!!!!"])
-    for kind, files in groups.items():
-        if not files:
-            continue
-        build = BUILDS[kind]
-        downloads = []
-        for package in files:
-            version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
-            size = f"{package.stat().st_size / 1024:.0f} KiB"
-            downloads.append((f"Download {version} .deb ({size})", f"{source}debs/{package.name}"))
-        bits = {"armv7": 32, "arm64": 64}[build.cpu]
-        paragraph([build.name, f"iOS {build.ios} {build.cpu} ({bits} bit)"], downloads, build.path)
-
-    paragraph(["Sileo", "Open Sources, add and paste the address below"])
-    paragraph([BASE])
-    paragraph(["Cydia", "Open Sources, Edit, Add and paste the address below. On older versions, look under Manage, Sources", CYDIA_URL])
-    paragraph(['Refresh your sources and look for iOStool under The "World of Goo" category',
-               "Sileo may hide incompatible builds. The Cydia source includes both rootful builds."])
-    paragraph(["iOStool is an independent iOS recreation of Gootool by David C"])
-    paragraph(["Don't know your device?"])
-    paragraph(["iPhone 5c or lower: 32 bit. Choose the 32 bit version."])
-    paragraph(["iPhone 5s or higher: 64 bit. Choose your version."])
-    paragraph([], [("GitHub", "https://github.com/mallerrr/repo")])
-    template = Path("page.html").read_text(encoding="utf-8")
-    return template.replace("{{content}}", "\n".join(paragraphs)), "\n\n".join(text) + "\n"
-
-
-def write_pages(folder, pages):
-    html, text = pages
-    (folder / "index.html").write_text(html, encoding="utf-8")
-    (folder / "index.txt").write_text(text, encoding="utf-8")
-
-
 def publish(staging):
     groups = {kind: [] for kind in BUILDS}
     all_files = []
@@ -137,6 +76,8 @@ def publish(staging):
         if package.is_symlink() or not package.is_file():
             raise ValueError(f"Expected a regular file: {package}")
         if package.name.startswith("iOStool_"):
+            raise ValueError(f"Remove the old release package before publishing the beta: {package}")
+        if package.name.startswith("iOStoolBeta_"):
             kind = package.stem.rsplit("_", 1)[-1]
             if kind not in BUILDS:
                 raise ValueError(f"Unknown iOStool variant: {package}")
@@ -145,22 +86,18 @@ def publish(staging):
         all_files.append(package)
 
     build_source(SITE, LABEL, all_files)
-    pages = repository_pages(BASE, groups)
-    write_pages(SITE, pages)
     for kind, files in groups.items():
         if not files:
             continue
         build = BUILDS[kind]
         folder = SITE / build.path
         build_source(folder, f"{LABEL} ({build.title})", files)
-        write_pages(folder, pages)
 
     # Legacy rootlessJB also uses iphoneos-arm, but installs to /var/Apps.
     # Cydia's rootful devices need the builds installed in /Applications.
     rootful = {kind: files for kind, files in groups.items() if BUILDS[kind].layout == "/Applications"}
     cydia = SITE / "cydia"
     build_source(cydia, f"{LABEL} (Cydia)", [file for files in rootful.values() for file in files])
-    write_pages(cydia, repository_pages(CYDIA_URL, rootful))
 
 
 if __name__ == "__main__":

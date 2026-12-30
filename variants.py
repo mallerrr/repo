@@ -22,12 +22,13 @@ class Variant:
 
     @property
     def name(self):
-        return f"iOStool ({self.title})"
+        return f"iOStool Beta ({self.title})"
 
     @property
     def description(self):
         target = "rootlessJB at /var/Apps" if self.path == "legacy-rootless" else self.title.lower()
-        return f"Manage World of Goo add-ins on iOS {self.ios} ({self.cpu}, {target})."
+        return (f"Manage World of Goo add-ins on iOS {self.ios} ({self.cpu}, {target}). "
+                "Back up your add-ins and saves before testing this beta.")
 
 
 # Preserve the existing URL paths for anyone who added a single-build source.

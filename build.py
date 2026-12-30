@@ -1,5 +1,6 @@
 """Build flat APT sources for the different iOS installation layouts."""
 
+from base64 import b64encode
 import bz2
 import gzip
 import hashlib
@@ -72,7 +73,8 @@ def build_source(folder, title, files):
 
 
 def package_row(build, files, source):
-    links = []
+    preview_url = escape(f"{BASE}preview/#{build.path}")
+    links = [f'<a href="{preview_url}" aria-label="Preview {build.name}">Preview</a>']
     for package in files:
         version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
         size = f"{package.stat().st_size / 1024:.0f} KiB"
@@ -123,6 +125,16 @@ def render_page(source, groups):
     return page
 
 
+def build_preview():
+    # Keep the same HTML usable from Pages and as an offline desktop preview.
+    folder = Path("preview")
+    html = (folder / "index.html").read_text(encoding="utf-8")
+    mark = b64encode((folder / "Mark.png").read_bytes()).decode("ascii")
+    return (html.replace("{{mark}}", "data:image/png;base64," + mark)
+                .replace("{{styles}}", (folder / "preview.css").read_text(encoding="utf-8"))
+                .replace("{{script}}", (folder / "preview.js").read_text(encoding="utf-8")))
+
+
 def publish(staging):
     groups = {kind: [] for kind in BUILDS}
     all_files = []
@@ -138,6 +150,9 @@ def publish(staging):
         all_files.append(package)
 
     build_source(SITE, LABEL, all_files)
+    preview = SITE / "preview"
+    preview.mkdir()
+    (preview / "index.html").write_text(build_preview(), encoding="utf-8")
     page = render_page(BASE, groups)
     (SITE / "index.html").write_text(page)
     for kind, files in groups.items():

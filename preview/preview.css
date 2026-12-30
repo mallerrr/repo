@@ -1,0 +1,201 @@
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  margin:0; height:100vh; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  color:#1b222a; font:14px "Segoe UI",Arial,sans-serif;
+}
+header, footer, .brand, .tools, .tools button { display:flex; align-items:center }
+header, footer { justify-content:space-between; gap:10px; padding:14px 3vw }
+header { border-bottom:1px solid #d9dfe3; flex-wrap:wrap }
+footer { border-top:1px solid #d9dfe3; font-size:13px; color:#535c66 }
+#model { font-weight:600 }
+.brand { gap:10px; font-size:21px; font-weight:650; letter-spacing:-.6px }
+small { font-size:13px; font-weight:500; color:#64707c; letter-spacing:0; padding-left:12px; border-left:1px solid #d6dce2 }
+button, select { cursor:pointer; font:inherit; color:inherit; background:white; border:1px solid #cdd3d8; padding:0 }
+button:disabled { cursor:default; color:#858585 }
+button:focus-visible, select:focus-visible { outline:2px solid #0078d4; outline-offset:-2px }
+.tools { gap:8px }
+.tools button, select { gap:7px; height:36px; padding:0 12px; border-radius:8px; font-weight:500 }
+.tools svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.tools button:hover, select:hover { background:#f3f6f8 }
+main {
+  background:radial-gradient(#dce1e4 .85px,transparent 1px) center/17px 17px,#eff2f4;
+  position:relative; overflow:hidden;
+}
+@media (max-width:680px) {
+  header, footer { justify-content:center; padding:8px; font-size:12px }
+  .tools button span { display:none }
+  .tools button, select { height:32px; padding:0 8px }
+  .brand { font-size:17px }
+  .brand img { width:24px; height:24px }
+  footer { display:grid; text-align:center; gap:2px }
+}
+@media (max-height:500px) { footer, .brand { display:none } header { padding:4px; justify-content:center } }
+
+/* The screen uses iOS points. Only the surrounding device scales to the browser. */
+#device {
+  --rim:12px; --end:52px; --curve:40px;
+  position:absolute; left:50%; top:50%; padding:var(--end) var(--rim);
+  background:linear-gradient(115deg,#25272a,#101113 38%,#1c1d20);
+  border-radius:var(--curve); box-shadow:inset 0 0 0 2px #808286,inset 0 0 0 4px #37383b,0 2px 5px #20293340,0 16px 35px #2937432e;
+}
+#device.pad { --rim:21px; --end:51px; --curve:33px }
+#device.wide { padding:var(--rim) var(--end) }
+#device.notch { --end:12px; --curve:50px }
+#device::before, #device::after { content:""; position:absolute; background:#08090a; border-radius:50% }
+#device::before { width:8px; height:8px; top:calc(var(--end)/2); left:50%; box-shadow:inset 0 0 2px #536074; transform:translate(-50%,-50%) }
+#device::after { width:31px; height:31px; bottom:calc(var(--end)/2); left:50%; border:2px solid #515359; transform:translate(-50%,50%) }
+.wide#device::before { left:calc(var(--end)/2); top:50% }
+.wide#device::after { right:calc(var(--end)/2); left:auto; bottom:50%; transform:translate(50%,50%) }
+.notch#device::before { top:10px; width:210px; height:32px; border-radius:0 0 18px 18px; background:#151618; box-shadow:none; transform:translateX(-50%); z-index:2 }
+.notch.wide#device::before { left:10px; top:50%; height:210px; width:32px; border-radius:0 18px 18px 0; transform:translateY(-50%) }
+.notch#device::after { bottom:23px; left:50%; height:5px; width:134px; border:0; border-radius:4px }
+#screen {
+  background:#f0f0f0; color:#101010; position:relative; overflow:hidden; display:flex; flex-direction:column;
+  padding:0 5px; font:11.5px Arial,sans-serif;
+}
+.notch #screen { border-radius:39px; padding-bottom:34px }
+.notch.wide #screen { padding:0 49px 21px }
+.pad #screen { padding:0 14px; font-size:14px }
+.system { height:23px; display:flex; align-items:center; justify-content:space-between; padding:0 4px; font-size:11px }
+.system strong { position:absolute; left:50%; transform:translateX(-50%) }
+.battery { opacity:.9 }
+.pad .system { height:27px }
+.wide:not(.pad) .system { display:none }
+.wide:not(.pad) .tabs { margin-top:3px }
+.notch .system { height:47px; padding:0 19px }
+.notch .carrier { display:none }
+.notch .system strong { position:static; transform:none; font-size:15px }
+#screen button { border-radius:3px; background:#fdfdfd; border-color:#bcbcbc; white-space:nowrap }
+#screen button:enabled:hover, #screen .tabs #help[aria-expanded=true] { background:#cce8ff; border-color:#56a3dc }
+#screen button:enabled:active { color:#0067b8 }
+.tabs, .bottom, .commands, .picker { display:flex; align-items:center }
+.tabs { height:26px; position:relative; z-index:1 }
+.tabs img { margin-right:3px }
+#screen .tabs button { background:#e7e7e7; border-radius:0; border-color:#dadada; height:23px; align-self:flex-end }
+#screen .tabs button[aria-pressed=true] { background:white; border-color:#cacaca; height:calc(100% + 1px); margin-bottom:-1px }
+[data-tab=profile] { width:47px }
+[data-tab=mods] { width:101px }
+[data-tab=options] { width:57px }
+#screen .tabs #help { background:none; border:0; margin-left:auto; width:48px; height:100% }
+.panel { border:1px solid #d5d5d5; flex:1; min-height:0; position:relative }
+section { position:absolute; inset:0 }
+.bottom { height:36px; gap:6px }
+#status { margin-right:auto; white-space:pre-line }
+.bottom button { height:28px; width:52px }
+#launch { width:181px }
+#mods { display:flex; flex-direction:column; padding:3px 5px 4px }
+.instructions { display:grid; grid-template-columns:1fr 108px; grid-auto-rows:29px; gap:3px 11px; font-size:11px; margin-bottom:4px }
+.instructions span { align-self:center }
+.wide .instructions { grid-auto-rows:23px }
+.grid { border:1px solid #858b95; flex:1; min-height:0; display:flex; flex-direction:column; background:white }
+#list, #scores { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; flex:1; min-height:0 }
+.row, .score { display:grid; align-items:stretch; border-bottom:1px solid #888; color:black }
+.row { grid-template-columns:37% 34px 43px 1fr 46px; font-size:10px; height:24px; cursor:pointer }
+.row span, .score span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:0 3px; align-content:center }
+.row > :not(:last-child), .score span:not(:last-child) { border-right:1px solid #aaa }
+.row label { display:grid; place-items:center; cursor:pointer }
+input { width:15px; height:15px; cursor:pointer; accent-color:#0067c0; margin:0 }
+.wide .row { grid-template-columns:36% 57px 64px 1fr 55px; font-size:11.5px; height:22px }
+.compact #list .row { height:18px }
+#list .row:hover { background:#e4f2ff }
+#list .selected, #list .selected:hover { background:#0078d4; color:white }
+#list .dragging { opacity:.5 }
+#list .target { box-shadow:inset 0 2px #005ca7 }
+.row.heading { cursor:default; border-color:#ccc; height:23px }
+.heading span:last-child { text-align:center }
+#description { height:74px; overflow:auto; margin:3px 0 0; background:white; padding:3px 5px; border:1px solid #858b95; font:15px 'Times New Roman',serif }
+.wide #description { height:39px; font-size:14px }
+.commands { height:31px; gap:3px; margin-top:4px }
+.commands button { height:100%; width:52px }
+#properties { width:62px }
+#up, #down { width:27px; font-size:18px }
+#enable { margin-left:auto; width:49px }
+#remove { width:61px }
+.wide .commands { height:26px; gap:5px }
+.wide #properties { width:75px }
+.wide #up, .wide #down { width:32px }
+.wide #enable, .wide #disable { width:61px }
+.wide #remove { width:70px }
+
+.pad .tabs { height:38px }
+.pad .tabs img { margin-right:12px }
+.pad#device .tabs button { width:90px; height:34px }
+.pad#device .tabs [data-tab=mods] { width:146px }
+.pad .bottom { height:58px; gap:12px }
+.pad .bottom button { height:40px; width:86px }
+.pad #launch { width:241px }
+.pad #mods { padding:9px 12px 11px }
+.pad .instructions { grid-template-columns:1fr 161px; grid-auto-rows:36px; gap:6px 15px; margin-bottom:10px; font-size:14px }
+.pad .row { grid-template-columns:35% 13% 16% 1fr 90px; font-size:14px; height:34px }
+.pad .compact #list .row { height:24px; font-size:13px }
+.pad #description { height:20%; margin-top:7px; padding:9px; font-size:18px }
+.pad .commands { height:38px; gap:10px; margin-top:9px }
+.pad #properties { width:110px; margin-right:8px }
+.pad #up, .pad #down { width:46px }
+.pad #enable, .pad #disable { width:90px }
+.pad #remove { width:98px }
+
+.box { border:1px solid #c9c9c9; position:relative; min-width:0; min-height:0; padding:10px }
+.legend { position:absolute; top:-.65em; left:6px; background:#f0f0f0; padding:0 4px; font-size:1.04em }
+#options { overflow:auto; padding:16px 8px; display:grid; align-content:start; grid-template-columns:100%; gap:17px 8px }
+.display, .game { display:grid; gap:8px; align-self:start }
+.display label { display:flex; align-items:center; height:31px; gap:11px; cursor:pointer }
+.game button, .locations button { height:32px }
+#restore { justify-self:start; padding:0 12px }
+#gameStatus { white-space:pre-line; padding-top:3px; line-height:1.35 }
+.locations { grid-column:1/-1; display:grid; grid-template-columns:80px minmax(0,1fr); gap:5px; align-items:center }
+#screen .locations button, #screen #choose { background:white; border:1px solid #999fa7; border-radius:0 }
+#screen .locations button { height:28px; text-align:left; padding:0 5px; overflow:hidden; text-overflow:ellipsis }
+#count { grid-column:1/-1; padding-top:4px }
+:is(.wide,.pad) #options { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.pad #options { padding:26px 18px; gap:26px 20px }
+.pad .box { padding:16px }
+.pad .game, .pad .display { gap:10px }
+.pad .game button, .pad .display label { height:40px }
+.pad .locations { grid-template-columns:132px 1fr; gap:10px }
+.pad #screen .locations button { height:38px }
+#profile { padding:5px 8px 8px; display:grid; gap:13px 8px; grid-template-rows:30px 1fr 115px; grid-template-columns:100% }
+.picker { gap:6px; grid-column:1/-1 }
+.picker button { height:100%; width:68px }
+#choose { width:40%; max-width:205px }
+#refresh { margin-left:auto }
+#profile .box { padding:8px 5px 5px; display:flex; flex-direction:column; font-size:11px }
+#stats, #height { display:grid; grid-template-columns:79px 1fr; line-height:14px }
+#stats { min-height:70px }
+#height { grid-template-columns:65px auto; font-size:10.5px }
+.score { grid-template-columns:37% repeat(3,21%); height:22px; font-size:10px; text-align:left }
+#screen .score button { border:0; border-radius:0; border-right:1px solid #ccc; overflow:hidden; text-overflow:ellipsis; font-size:inherit }
+#saveImage { height:30px; margin-top:6px; width:114px }
+#screen #expand { border:0; border-radius:0; position:absolute; right:5px; top:7px; bottom:5px; width:40%; background:transparent; cursor:zoom-in }
+#expand svg, #body svg { display:block; width:100%; height:100% }
+:is(.wide,.pad) #profile { grid-template-columns:1fr 135px; grid-template-rows:30px 1fr }
+:is(.wide,.pad) #screen #expand { position:static; margin-top:5px; width:100%; flex:1; min-height:0 }
+.pad #profile { padding:12px 15px 18px; grid-template-columns:1fr 32%; grid-template-rows:40px 1fr; gap:18px }
+.pad #profile .box { padding:14px 11px; font-size:14px }
+.pad #stats { min-height:115px; line-height:20px; grid-template-columns:120px auto }
+.pad #height { line-height:20px; font-size:14px; grid-template-columns:105px auto }
+.pad #saveImage { margin:10px 0; height:39px; width:135px; align-self:flex-end }
+.pad .picker { gap:20px }
+.pad #refresh { width:107px }
+.pad .score { height:32px; font-size:14px }
+#menu { z-index:2; position:absolute; top:49px; right:5px; width:198px; background:#f5f5f5; border:1px solid #909090; box-shadow:1px 2px 5px #0003; padding:3px }
+#screen #menu button { display:block; width:100%; height:34px; border:0; background:none; padding-left:12px; text-align:left; font-size:12.5px }
+#screen #menu button:hover { background:#cce8ff }
+#screen #menu button:nth-child(n+4) { border-top:1px solid #ccc }
+.pad #menu { right:16px; width:240px }
+.pad #screen #menu button { height:42px; font-size:15px }
+#overlay { position:absolute; inset:0; z-index:3; background:#0004; display:grid; place-items:center }
+[role=dialog] { display:flex; flex-direction:column; width:min(88%,340px); max-height:84%; background:#f5f5f7; border-radius:13px; overflow:hidden; font-size:13px; text-align:center }
+.pad [role=dialog] { width:430px; font-size:15px }
+h2 { margin:14px 8px 7px; font-size:1.25em }
+#body { overflow:auto; line-height:1.35; white-space:pre-line; padding:3px 14px 16px; overflow-wrap:anywhere }
+#body.fields { text-align:left }
+#body b { display:block; margin-top:8px }
+#actions { display:flex; flex-wrap:wrap; overflow:auto; flex-shrink:0; max-height:var(--action-limit) }
+#screen #actions button { color:#0067c0; font-size:1.1em; border:0; border-top:1px solid #ccc; border-radius:0; flex:1 1 44%; background:transparent; min-height:38px; padding:6px; white-space:normal }
+#screen #actions button:hover { background:#e1e7ed }
+#screen #actions button:first-child:nth-last-child(n+3), #screen #actions button:first-child:nth-last-child(n+3) ~ button { flex-basis:100% }
+[role=dialog].large { height:90%; width:86%; max-height:90% }
+.large #body { height:100% }
+#list:empty::after { content:"No add-ins installed."; display:block; text-align:center; margin:14px }

@@ -43,8 +43,8 @@ function rotate() {
   byId('screen').style.width = (landscape ? height : width) + 'px';
   byId('screen').style.height = (landscape ? width : height) + 'px';
   byId('priority').textContent = pad || landscape
-    ? 'If two add-ins change the same file, the one higher on the list takes priority.'
-    : 'Add-ins higher on the list take priority.';
+    ? 'If two add-ins change the same file, the one higher up wins.'
+    : 'Higher add-ins take priority.';
   fit();
   dialog.style.setProperty('--action-limit', byId('screen').clientHeight*.55+'px');
   positionHelp();
@@ -72,7 +72,7 @@ function reset() {
   player = 0;
   sortColumn = -1;
   descending = false;
-  byId('model').textContent = `iOStool 0.11.14   ·   iOS ${device.ios}   ·   ${device.cpu}`;
+  byId('model').textContent = `iOStool 0.11.15   ·   iOS ${device.ios}   ·   ${device.cpu}`;
   byId('compact').checked = false;
   byId('descriptions').checked = true;
   for (const pane of ['options','scores','description']) byId(pane).scrollTop = 0;
@@ -131,7 +131,7 @@ function pick(title, options, choose, detail = '') {
 }
 
 function previewOnly(title) {
-  show(title, 'This preview leaves your files untouched and keeps other apps closed.');
+  show(title, 'You’re in the preview. Nothing was saved or installed.');
 }
 
 function updateControls() {
@@ -141,7 +141,7 @@ function updateControls() {
   byId('enable').disabled = !selected || index >= 0;
   byId('disable').disabled = index < 0;
   byId('remove').disabled = byId('properties').disabled = !selected;
-  byId('description').textContent = selected?.description || 'Find new levels in the top left corner of Chapter 1.';
+  byId('description').textContent = selected?.description || 'New levels go in the top left corner of Chapter 1.';
   byId('description').scrollTop = 0;
   byId('save').disabled = byId('launch').disabled = !enabled.length && !applied;
   const status = byId('status');
@@ -152,7 +152,7 @@ function updateControls() {
   byId('chooseGame').hidden = device.games.length < 2;
   byId('restore').disabled = !applied;
   byId('exportMode').textContent = automatic ? 'IPA Export · Always…' : 'IPA Export · Ask…';
-  const state = device.readOnly ? 'Access blocked for res and properties' : applied ? 'Original files backed up' : 'Ready for review';
+  const state = device.readOnly ? 'Can’t write to res or properties' : applied ? 'Original files backed up' : 'Ready for review';
   byId('gameStatus').textContent = `World of Goo ${game} · ${game === '1.6' ? '64' : '32'}-bit\n${state}`;
   const legacy = device.cpu === 'ARMv7';
   const app = game === 'HD 1.4' ? 'woghd' : 'wog';
@@ -340,8 +340,8 @@ function review(launch) {
   const exportIPA = device.readOnly || automatic;
   const action = exportIPA ? 'Export Modded IPA' : 'Apply';
   const note = exportIPA
-    ? 'In the app, Save will export an IPA automatically after the first successful export. You can change this in Options → IPA Export. This preview won’t create a file.'
-    : 'In the app, Apply restores the original files before applying the selected add-ins. This only changes the preview.';
+    ? 'After your first successful export, Save makes an IPA automatically for this game. Change that in Options → IPA Export. This preview won’t create a file.'
+    : 'Apply restores the original files, then installs the add-ins you checked. Here, it only changes the preview.';
   show(exportIPA ? 'Export Modded IPA?' : 'Review changes', summary+'\n\n'+note, [
     ['Cancel'], [action, () => {
       if (exportIPA) automatic = true;
@@ -353,7 +353,7 @@ function review(launch) {
 }
 
 function restore() {
-  show('Restore original files?', 'Clear the enabled add-ins and restore the sample game? This only affects the preview.', [
+  show('Restore original files?', 'Turn off all add-ins and restore the sample game? Your own files won’t change.', [
     ['Cancel'], ['Restore', () => { applied = false; enabled = []; renderMods(); previewOnly('Restore'); }]
   ]);
 }
@@ -365,35 +365,35 @@ function paths() {
 
 const topics = {
   Manual: () => [
-    ['Mods and Levels', 'Tap an add-in to read about it. Check Enabled to move it just below the other enabled add-ins. If two change the same file, the higher one takes priority. Use the arrows to move it up or down.'],
-    ['Save', 'Close World of Goo, then tap Save. Review the changes before you tap Apply. If you’ve set IPA Export to Always, Save exports an IPA instead. To undo changes made directly to the game, go to Options → Restore original files.'],
-    ['Profile', 'Tap your tower to see it full size. Tap a column heading to sort your scores.', ''],
+    ['Mods and Levels', 'Tap an add-in to see what it does. Check the box next to it to turn it on. It’ll go just below the other add-ins you’ve turned on.\n\nIf two add-ins change the same file, the one higher up wins. Use the arrows to change the order.'],
+    ['Save', 'Close World of Goo and tap Save. Check the list, then tap Apply. If you’ve set IPA Export to Always, Save makes an IPA instead.\n\nTo undo changes you applied directly, go to Options → Restore original files.'],
+    ['Profile', 'Tap your tower for a closer look. You can also tap a column heading to sort your scores.', ''],
     ['', 'iOStool is not affiliated with World of Goo or 2D Boy.']
   ],
   FAQ: () => [
-    ['How do I install an add-in?', 'Copy a trusted .goomod file to the game’s Documents folder. In Mods and Levels, tap Install add-in and choose the file. Pull down on the list to refresh it.'],
-    ['How do I check for updates?', 'Tap Check for Updates to see if there’s a newer version of iOStool for your build. Refresh your sources in Sileo or Cydia before you upgrade.'],
-    ['Where are my levels?', 'Look in the top left corner of Chapter 1. If you’ve enabled a chapter pack, it may have replaced the map.'],
-    ['How do I change the order?', 'Press and hold an enabled add-in, then drag it. You can also select it and use the arrows. If two add-ins change the same file, the one higher on the list takes priority.'],
-    ['How do I save my tower?', 'In Profile, tap Save Image. Full size and Thumbnail include the sky and ground. Choose Transparent for just the tower. You’ll find the PNG in the game’s Documents folder.'],
-    ['When does the game change?', 'Close the game first. Apply and Restore change the installed game once you confirm. If you export an IPA, the game changes only when you install it.']
+    ['How do I install an add-in?', 'Share a trusted .goomod file with iOStool. You can also copy it to World of Goo’s Documents folder, then go to Mods and Levels → Install add-in. Pull down on the list to refresh it.'],
+    ['How do I check for updates?', 'In Mods and Levels, tap Check for Updates. If there’s a newer build of iOStool, refresh your sources in Sileo or Cydia before you upgrade.'],
+    ['I added a level. Where is it?', 'Open Chapter 1 and scroll up and to the left. If you’re also using a chapter pack, check whether it replaces that map.'],
+    ['How do I change the order?', 'Hold down a checked add-in and drag it, or tap it and use the arrows. For example, if two mods change the intro, put the one you want to see higher on the list.'],
+    ['Can I save a picture of my tower?', 'Go to Profile and tap Save Image. Pick Full size or Thumbnail to keep the sky and ground, or Transparent if you just want the tower. The PNG goes in World of Goo’s Documents folder.'],
+    ['I checked an add-in. Why hasn’t the game changed?', 'Checking the box just puts it on your list. Close World of Goo, tap Save, then confirm Apply. If you got an IPA instead, you’ll need to install it before you see the changes.']
   ],
   Troubleshooting: () => [
-    ['What if iOStool can’t write to the game?', 'Tap Save to check the folders your add-ins need. If access is blocked, choose Export Modded IPA to use the files iOStool has already prepared. After the first successful export, Save will export automatically for this game. To change that, go to Options → IPA Export.\n\nUse the original IPA for your version of World of Goo. Put it in Media/Downloads for iPad 1.0, iPhone 1.3, HD 1.4 or 1.6, or save it as /var/mobile/Media/GooTool/Base.ipa.\n\niOStool saves the new IPA in Media/Downloads. To open it automatically, enable the URL scheme in TrollStore Lite or TrollStore. For folder permissions and errors, tap Help → Generate Diagnostic Report.'],
-    ['Patch original game', 'For 64-bit World of Goo 1.6 build 105, start with the original, unmodified IPA. Choose Options → Patch original game to export a separate IPA with just the executable fixes. Your add-ins stay selected, but the export leaves them out. Your IPA Export setting stays the same.'],
-    ['Game Center profiles', 'On 64-bit World of Goo 1.6 build 105, Export Modded IPA fixes how the game compares Game Center player IDs. The game still checks who owns each profile.'],
-    ['Landscape and world map', 'On 64-bit World of Goo 1.6 build 105, new exports request full-screen landscape, even in Achievements. Maps with the original 1095 × 600 bounds keep their full height on wide screens. To update an older export, rebuild it from the original IPA.'],
-    ['Can’t find your game or profile?', 'iOStool supports iPad 1.0, iPhone and iPad 1.3, HD 1.4, iPhone 1.5 and universal 1.6. If you have two games installed, use Options → Choose Game before enabling add-ins.\n\nCheck Options → File Locations. Play a level, close the game, then tap Refresh in Profile.\n\nIf iOS blocks access on 1.6, copy com.2dboy.worldofgoo.plist from the game’s Library/Preferences folder to Media/GooTool. Tap Refresh. This shows a snapshot. Copy the file again to see newer scores.'],
-    ['Why is an add-in red?', 'Open Properties to see which add-ins and versions you need. Install and enable them first. A red name can also mean iOStool can’t read the file.'],
-    ['A save stopped halfway through', 'Leave the game closed and keep the backup folder intact. Go to Options → Restore original files. If another tool changed a file, undo that edit before you try again.'],
-    ['World of Goo won’t open', 'If the save finished, try opening the game yourself. If it crashes, restore the original files, then try one add-in at a time.']
+    ['Why am I getting an IPA instead of Apply?', 'If iOStool can’t write to the game, choose Export Modded IPA. It’ll use the files it’s already converted. After the first successful export, Save remembers that choice for this game. To try Apply again, go to Options → IPA Export → Ask on next export.\n\nStart with the original IPA for your version of World of Goo. Save it as /var/mobile/Media/GooTool/Base.ipa. For iPad 1.0, iPhone 1.3, HD 1.4 and 1.6, iOStool also checks Media/Downloads for the original filename.\n\nYou’ll find the new IPA in Media/Downloads. To open it automatically, enable the URL scheme in TrollStore Lite or TrollStore. You can check folder permissions under Help → Generate Diagnostic Report.'],
+    ['Can I get the fixes without any mods?', 'If you have 64-bit World of Goo 1.6 build 105, go to Options → Patch original game. Use the original, unmodified IPA. You’ll get a separate IPA with just the profile, display and camera fixes. Your add-ins stay checked and your IPA Export setting stays the same.'],
+    ['Game Center profiles', 'If the game says a profile belongs to you but won’t let you use it, try Export Modded IPA. On 64-bit World of Goo 1.6 build 105, this fixes how the game compares player IDs. The game still checks who owns the profile.'],
+    ['Landscape and world map', 'If you’re using an older export of 64-bit World of Goo 1.6 build 105, rebuild it from the original IPA. New exports ask iOS to keep the game in full-screen landscape, even when you open Achievements. Maps with the original 1095 × 600 bounds also keep their full height on wide screens.'],
+    ['Where’s my profile?', 'Check Options → File Locations. If you have two copies of World of Goo, tap Choose Game in Options and pick the one you play. Play a level, close the game, then tap Refresh in Profile.\n\nOn 1.6, if iOS won’t let iOStool read your save, copy com.2dboy.worldofgoo.plist from the game’s Library/Preferences folder to Media/GooTool and tap Refresh. That copy is a snapshot. To see your latest scores, copy the file again and refresh.\n\niOStool supports iPad 1.0, iPhone and iPad 1.3, HD 1.4, iPhone 1.5 and universal 1.6.'],
+    ['Why is an add-in red?', 'Tap the red add-in, then Properties. If it needs another add-in, check which version you need, then install and enable it. A name can also turn red if iOStool can’t read the file.'],
+    ['What if a save stops halfway through?', 'Keep World of Goo closed and leave the backup folder where it is. Tap Options → Restore original files. If another tool changed a file, undo that edit before trying again.'],
+    ['World of Goo won’t open', 'If iOStool finished saving, try opening World of Goo from your Home Screen. If the game crashes, go to Options → Restore original files, then try one add-in at a time.']
   ],
   'Generate Diagnostic Report': () => [
     ['Sample report',byId('model').textContent],['Game',byId('gameStatus').textContent],
     ['Add-ins',byId('count').textContent], ...paths()
   ],
   'About iOStool': () => [
-    ['iOStool 0.11.14', byId('build').selectedOptions[0].textContent],
+    ['iOStool 0.11.15', byId('build').selectedOptions[0].textContent],
     ['Credits','Based on David C. A. Croft’s GooTool.\n\niOStool is not affiliated with World of Goo or 2D Boy.']
   ]
 };
@@ -460,22 +460,22 @@ byId('install').onclick = () => {
     renderMods(true);
   });
 };
-byId('updates').onclick = () => show('Check for Updates','iOStool 0.11.14\n\nTo check for updates, open iOStool on your device. This preview stays offline.');
+byId('updates').onclick = () => show('Check for Updates','iOStool 0.11.15\n\nOpen iOStool on your device to check for updates. This preview works offline.');
 byId('save').onclick = () => review(false);
 byId('launch').onclick = () => review(true);
 byId('restore').onclick = restore;
 byId('compact').onchange = byId('descriptions').onchange = () => renderMods();
-byId('patch').onclick = () => show('Patch original game','Preview an export with just the profile, display and camera fixes? This leaves out all enabled add-ins.', [
+byId('patch').onclick = () => show('Patch original game','Try an export with just the profile, display and camera fixes? Your add-ins stay checked, but the IPA leaves them out.', [
   ['Cancel'], ['Export IPA', () => previewOnly('Export IPA')]
 ]);
 byId('exportMode').onclick = () => pick('IPA Export',['Ask on next export','Always export IPA'], mode => {
   automatic = mode === 'Always export IPA';
   updateControls();
-}, '“Ask” applies add-ins directly if possible and asks before exporting if access is blocked. “Always” exports an IPA for TrollStore Lite or TrollStore.');
+}, 'Choose “Ask” to apply add-ins directly if possible. If the game blocks access, you’ll get a choice.\n\n“Always” makes an IPA for TrollStore Lite or TrollStore.');
 byId('chooseGame').onclick = () => pick('Choose Game',device.games, edition => {
   game = edition;
   updateControls();
-}, 'Each game keeps its own profiles, backups and list of enabled add-ins.');
+}, 'You can use different add-ins for each game. Each one also has its own profiles and backups.');
 for (const field of document.querySelectorAll('.locations button')) field.onclick = () => show('File Locations',paths());
 byId('choose').onclick = () => pick('Select Profile',['Player 1','Builder'], name => {
   player = Number(name === 'Builder');
@@ -483,7 +483,7 @@ byId('choose').onclick = () => pick('Select Profile',['Player 1','Builder'], nam
 });
 byId('refresh').onclick = () => { sortColumn = -1; renderProfile(); };
 byId('expand').onclick = () => show((player ? 'Builder' : 'Player 1')+' · Tower',drawTower(player ? 6 : 19),[['Close']]);
-byId('saveImage').onclick = () => pick('Save a PNG in the game’s Documents folder',
+byId('saveImage').onclick = () => pick('Save tower PNG to World of Goo’s Documents folder',
   ['Full size','Thumbnail','Transparent'],previewOnly);
 
 function readBuild() {

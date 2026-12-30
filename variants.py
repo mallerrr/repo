@@ -1,4 +1,4 @@
-"""Metadata for the four iOS builds of World of Goo Mods."""
+"""Metadata for the four iOS builds of iOStool."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,7 +22,7 @@ class Variant:
 
     @property
     def name(self):
-        return f"World of Goo Mods ({self.title})"
+        return f"iOStool ({self.title})"
 
     @property
     def description(self):

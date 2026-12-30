@@ -26,7 +26,7 @@ def write_release(folder, title, architectures):
     lines = [
         f"Origin: {LABEL}", f"Label: {title}", "Suite: stable", "Codename: ios",
         "Version: 1.0", f"Architectures: {architectures}", "Components: main",
-        "Description: World of Goo Mods for iOS", f"Date: {formatdate(usegmt=True)}",
+        "Description: iOStool for iOS", f"Date: {formatdate(usegmt=True)}",
     ]
     for field, algorithm in (("MD5Sum", "md5"), ("SHA1", "sha1"), ("SHA256", "sha256"), ("SHA512", "sha512")):
         lines.append(field + ":")
@@ -127,10 +127,10 @@ def publish(staging):
     for package in sorted(Path(".").glob("*.deb")):
         if package.is_symlink() or not package.is_file():
             raise ValueError(f"Expected a regular file: {package}")
-        if package.name.startswith("WorldOfGooMods_"):
+        if package.name.startswith("iOStool_"):
             kind = package.stem.rsplit("_", 1)[-1]
             if kind not in BUILDS:
-                raise ValueError(f"Unknown World of Goo Mods variant: {package}")
+                raise ValueError(f"Unknown iOStool variant: {package}")
             package = package_for_source(package, BUILDS[kind], BASE + ICON.name, staging)
             groups[kind].append(package)
         all_files.append(package)

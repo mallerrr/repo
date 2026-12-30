@@ -72,57 +72,59 @@ def build_source(folder, title, files):
     write_release(folder, title, " ".join(sorted(architectures)))
 
 
-def package_row(build, files, source):
-    preview_url = escape(f"{BASE}preview/#{build.path}")
-    links = [f'<a href="{preview_url}" aria-label="Preview {build.name}">Preview</a>']
-    for package in files:
-        version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
-        size = f"{package.stat().st_size / 1024:.0f} KiB"
-        label = f"Download {build.name} {escape(version)} ({size})"
-        url = escape(f"{source}debs/{package.name}")
-        links.append(
-            f'<a class="download" href="{url}" aria-label="{label}" title="{label}" download>'
-            f'<svg aria-hidden="true"><use xlink:href="#download"/></svg>'
-            f'v{escape(version)} .deb</a>'
-        )
-    return f"""
-    <section id="{build.path}" aria-labelledby="{build.path}-title">
-      <img src="{PACKAGE_ICON}" width="46" height="46" alt="">
-      <div class="info">
-        <h3 id="{build.path}-title">{build.name}</h3>
-        <p>{build.description}</p>
-      </div>
-      <div class="actions">{''.join(links)}</div>
-    </section>"""
+def repository_pages(source, groups):
+    """Render the same paragraphs as unstyled HTML and as a plain text file."""
+    paragraphs = []
+    text = []
 
+    def paragraph(lines, links=(), anchor=None):
+        tag = f'<p id="{escape(anchor)}">' if anchor else "<p>"
+        body = [escape(line) for line in lines]
+        plain = list(lines)
+        if links:
+            body.append(" | ".join(f'<a href="{escape(url)}">{escape(label)}</a>' for label, url in links))
+            plain.extend(f"{label}  {url}" for label, url in links)
+        paragraphs.append("  " + tag + "<br>\n    ".join(body) + "</p>")
+        text.append("\n".join(plain))
 
-def render_page(source, groups):
-    is_cydia = source == CYDIA_URL
-    sileo_link = f'<a class="sileo" href="sileo://source/{escape(BASE)}">Add to Sileo</a>'
-    cydia_link = f'<a href="cydia://url/https://cydia.saurik.com/api/share#?source={escape(CYDIA_URL)}">Add to Cydia</a>'
-    rows = []
-    paths = []
+    managers = [
+        ("Add to Sileo", f"sileo://source/{BASE}"),
+        ("Add to Cydia", f"cydia://url/https://cydia.saurik.com/api/share#?source={CYDIA_URL}"),
+    ]
+    if source == CYDIA_URL:
+        managers.reverse()
+    paragraph(["mallerrr’s Repo", "iOStool for World of Goo on iOS", source], managers)
+
+    paragraph(["Choose one build for your device and jailbreak. Back up your add-ins before switching builds."])
     for kind, files in groups.items():
-        if files:
-            build = BUILDS[kind]
-            rows.append(package_row(build, files, source))
-            paths.append(f"<li>{build.title} · {build.layout}</li>")
+        if not files:
+            continue
+        build = BUILDS[kind]
+        downloads = [("Preview", f"{BASE}preview/#{build.path}")]
+        for package in files:
+            version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
+            size = f"{package.stat().st_size / 1024:.0f} KiB"
+            downloads.append((f"Download {version} .deb ({size})", f"{source}debs/{package.name}"))
+        paragraph([build.name, f"iOS {build.ios} · {build.cpu} · {build.layout}"], downloads, build.path)
 
-    page = Path("page.html").read_text()
-    replacements = {
-        "<!-- builds -->": "".join(rows),
-        "<!-- paths -->": "".join(paths),
-        "{{source}}": escape(source),
-        "{{sileo}}": escape(BASE),
-        "{{cydia}}": escape(CYDIA_URL),
-        "<!-- managers -->": cydia_link + sileo_link if is_cydia else sileo_link + cydia_link,
-        "{{category}}": "World of Goo · Cydia" if is_cydia else "World of Goo",
-        "{{guidance}}": ("Choose Legacy Rootful for 32-bit devices or Rootful for 64-bit devices."
-                         if is_cydia else "Install only the build that matches your device and jailbreak."),
-    }
-    for marker, value in replacements.items():
-        page = page.replace(marker, value)
-    return page
+    paragraph(["Sileo", "Open Sources → + and paste the address below.", BASE])
+    paragraph(["Cydia", "Open Sources → Edit → Add and paste the address below. On older versions, look under Manage → Sources.", CYDIA_URL])
+    paragraph(["Refresh your sources and look for iOStool under World of Goo.",
+               "Sileo may hide incompatible builds. The Cydia source includes both rootful builds."])
+    if any(files and BUILDS[kind].path == "legacy-rootless" for kind, files in groups.items()):
+        paragraph(["Use Legacy Rootless only for rootlessJB with the /var/Apps layout."])
+
+    paragraph(["iOStool is an independent iOS adaptation of GooTool by David C. A. Croft.",
+               "Each download includes the license. World of Goo is sold separately."])
+    paragraph([], [("GitHub", "https://github.com/mallerrr/repo")])
+    template = Path("page.html").read_text(encoding="utf-8")
+    return template.replace("{{content}}", "\n".join(paragraphs)), "\n\n".join(text) + "\n"
+
+
+def write_pages(folder, pages):
+    html, text = pages
+    (folder / "index.html").write_text(html, encoding="utf-8")
+    (folder / "index.txt").write_text(text, encoding="utf-8")
 
 
 def build_preview():
@@ -153,22 +155,22 @@ def publish(staging):
     preview = SITE / "preview"
     preview.mkdir()
     (preview / "index.html").write_text(build_preview(), encoding="utf-8")
-    page = render_page(BASE, groups)
-    (SITE / "index.html").write_text(page)
+    pages = repository_pages(BASE, groups)
+    write_pages(SITE, pages)
     for kind, files in groups.items():
         if not files:
             continue
         build = BUILDS[kind]
         folder = SITE / build.path
         build_source(folder, f"{LABEL} ({build.title})", files)
-        (folder / "index.html").write_text(page)
+        write_pages(folder, pages)
 
     # Legacy rootlessJB also uses iphoneos-arm, but installs to /var/Apps.
     # Cydia's rootful devices need the builds installed in /Applications.
     rootful = {kind: files for kind, files in groups.items() if BUILDS[kind].layout == "/Applications"}
     cydia = SITE / "cydia"
     build_source(cydia, f"{LABEL} (Cydia)", [file for files in rootful.values() for file in files])
-    (cydia / "index.html").write_text(render_page(CYDIA_URL, rootful))
+    write_pages(cydia, repository_pages(CYDIA_URL, rootful))
 
 
 if __name__ == "__main__":

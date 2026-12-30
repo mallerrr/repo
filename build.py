@@ -1,6 +1,5 @@
 """Build flat APT sources for the different iOS installation layouts."""
 
-from base64 import b64encode
 import bz2
 import gzip
 import hashlib
@@ -79,7 +78,10 @@ def repository_pages(source, groups):
 
     def paragraph(lines, links=(), anchor=None):
         tag = f'<p id="{escape(anchor)}">' if anchor else "<p>"
-        body = [escape(line) for line in lines]
+        body = []
+        for line in lines:
+            value = escape(line)
+            body.append(f'<a href="{value}">{value}</a>' if line in (BASE, CYDIA_URL) else value)
         plain = list(lines)
         if links:
             body.append(" | ".join(f'<a href="{escape(url)}">{escape(label)}</a>' for label, url in links))
@@ -93,29 +95,30 @@ def repository_pages(source, groups):
     ]
     if source == CYDIA_URL:
         managers.reverse()
-    paragraph(["mallerrr’s Repo", "iOStool for World of Goo on iOS", source], managers)
+    paragraph(["mallerrr’s Repository", "iOStool for World of Goo on iOS", source], managers)
 
-    paragraph(["Choose one build for your device and jailbreak. Back up your add-ins before switching builds."])
+    paragraph(["Choose one build for your corresponding device version. Back up your add-ins!!!!!!!!!!"])
     for kind, files in groups.items():
         if not files:
             continue
         build = BUILDS[kind]
-        downloads = [("Preview", f"{BASE}preview/#{build.path}")]
+        downloads = []
         for package in files:
             version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
             size = f"{package.stat().st_size / 1024:.0f} KiB"
             downloads.append((f"Download {version} .deb ({size})", f"{source}debs/{package.name}"))
-        paragraph([build.name, f"iOS {build.ios} · {build.cpu} · {build.layout}"], downloads, build.path)
+        bits = {"armv7": 32, "arm64": 64}[build.cpu]
+        paragraph([build.name, f"iOS {build.ios} {build.cpu} ({bits} bit)"], downloads, build.path)
 
-    paragraph(["Sileo", "Open Sources → + and paste the address below.", BASE])
-    paragraph(["Cydia", "Open Sources → Edit → Add and paste the address below. On older versions, look under Manage → Sources.", CYDIA_URL])
-    paragraph(["Refresh your sources and look for iOStool under World of Goo.",
+    paragraph(["Sileo", "Open Sources, add and paste the address below"])
+    paragraph([BASE])
+    paragraph(["Cydia", "Open Sources, Edit, Add and paste the address below. On older versions, look under Manage, Sources", CYDIA_URL])
+    paragraph(['Refresh your sources and look for iOStool under The "World of Goo" category',
                "Sileo may hide incompatible builds. The Cydia source includes both rootful builds."])
-    if any(files and BUILDS[kind].path == "legacy-rootless" for kind, files in groups.items()):
-        paragraph(["Use Legacy Rootless only for rootlessJB with the /var/Apps layout."])
-
-    paragraph(["iOStool is an independent iOS adaptation of GooTool by David C. A. Croft.",
-               "Each download includes the license. World of Goo is sold separately."])
+    paragraph(["iOStool is an independent iOS recreation of Gootool by David C"])
+    paragraph(["Don't know your device?"])
+    paragraph(["iPhone 5c or lower: 32 bit. Choose the 32 bit version."])
+    paragraph(["iPhone 5s or higher: 64 bit. Choose your version."])
     paragraph([], [("GitHub", "https://github.com/mallerrr/repo")])
     template = Path("page.html").read_text(encoding="utf-8")
     return template.replace("{{content}}", "\n".join(paragraphs)), "\n\n".join(text) + "\n"
@@ -125,16 +128,6 @@ def write_pages(folder, pages):
     html, text = pages
     (folder / "index.html").write_text(html, encoding="utf-8")
     (folder / "index.txt").write_text(text, encoding="utf-8")
-
-
-def build_preview():
-    # Keep the same HTML usable from Pages and as an offline desktop preview.
-    folder = Path("preview")
-    html = (folder / "index.html").read_text(encoding="utf-8")
-    mark = b64encode((folder / "Mark.png").read_bytes()).decode("ascii")
-    return (html.replace("{{mark}}", "data:image/png;base64," + mark)
-                .replace("{{styles}}", (folder / "preview.css").read_text(encoding="utf-8"))
-                .replace("{{script}}", (folder / "preview.js").read_text(encoding="utf-8")))
 
 
 def publish(staging):
@@ -152,9 +145,6 @@ def publish(staging):
         all_files.append(package)
 
     build_source(SITE, LABEL, all_files)
-    preview = SITE / "preview"
-    preview.mkdir()
-    (preview / "index.html").write_text(build_preview(), encoding="utf-8")
     pages = repository_pages(BASE, groups)
     write_pages(SITE, pages)
     for kind, files in groups.items():

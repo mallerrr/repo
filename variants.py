@@ -26,9 +26,8 @@ class Variant:
 
     @property
     def description(self):
-        target = "rootlessJB at /var/Apps" if self.path == "legacy-rootless" else self.title.lower()
-        return (f"Manage World of Goo add-ins on iOS {self.ios} ({self.cpu}, {target}). "
-                "Back up your add-ins and saves before testing this beta.")
+        bits = {"armv7": 32, "arm64": 64}[self.cpu]
+        return f"iOS {self.ios} {self.cpu} ({bits} bit)"
 
 
 # Preserve the existing URL paths for anyone who added a single-build source.
@@ -66,8 +65,6 @@ def package_for_source(package, build, icon_url, staging):
         "Icon": icon_url,
         "Conflicts": ", ".join(conflicts),
     }
-    if build.path != "legacy-rootless":
-        fields["Description"] += "\n Supports World of Goo for iPad 1.0, both 1.3 editions, HD 1.4, 1.5 and 1.6."
 
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
